@@ -26,6 +26,8 @@ class UserUpdateRequest extends FormRequest
             'password' => ['nullable', 'string', 'min:8', 'confirmed'],
             'zone_ids' => ['required', 'array', 'min:1'],
             'zone_ids.*' => ['integer', 'exists:zones,id'],
+            'observatory_grants' => ['nullable', 'array'],
+            'observatory_grants.*' => ['string', Rule::in(\App\Support\Observatorio\ObservatoryGrants::ALL)],
         ];
     }
 }

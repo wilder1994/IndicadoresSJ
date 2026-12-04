@@ -8,14 +8,17 @@ use App\Http\Requests\UserUpdateRequest;
 use App\Models\User;
 use App\Models\Zone;
 use App\Services\AuditLogService;
+use App\Services\Observatorio\ObservatoryGrantService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\View\View;
 
 class UserController extends Controller
 {
-    public function __construct(private readonly AuditLogService $auditLogService)
-    {
+    public function __construct(
+        private readonly AuditLogService $auditLogService,
+        private readonly ObservatoryGrantService $observatoryGrants,
+    ) {
         $this->authorizeResource(User::class, 'user');
     }
 
@@ -29,8 +32,9 @@ class UserController extends Controller
     public function create(): View
     {
         $zones = Zone::query()->orderBy('name')->get();
+        $ceiling = $this->observatoryGrants->ceiling();
 
-        return view('admin.users.create', compact('zones'));
+        return view('admin.users.create', compact('zones', 'ceiling'));
     }
 
     public function store(UserStoreRequest $request): RedirectResponse
@@ -46,6 +50,9 @@ class UserController extends Controller
         ]);
 
         $user->zones()->sync($data['zone_ids']);
+        $user->update([
+            'observatory_grants' => $this->observatoryGrants->retain($data['observatory_grants'] ?? []),
+        ]);
 
         $this->auditLogService->logModelChange(
             eventType: 'user',
@@ -63,8 +70,9 @@ class UserController extends Controller
     {
         $zones = Zone::query()->orderBy('name')->get();
         $user->load('zones');
+        $ceiling = $this->observatoryGrants->ceiling();
 
-        return view('admin.users.edit', compact('user', 'zones'));
+        return view('admin.users.edit', compact('user', 'zones', 'ceiling'));
     }
 
     public function update(UserUpdateRequest $request, User $user): RedirectResponse
@@ -84,6 +92,9 @@ class UserController extends Controller
 
         $user->update($payload);
         $user->zones()->sync($data['zone_ids']);
+        $user->update([
+            'observatory_grants' => $this->observatoryGrants->retain($data['observatory_grants'] ?? []),
+        ]);
 
         $after = $user->fresh()->load('zones')->toArray();
 

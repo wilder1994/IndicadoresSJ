@@ -7,6 +7,17 @@ use Illuminate\Foundation\Http\Kernel as HttpKernel;
 class Kernel extends HttpKernel
 {
     /**
+     * @return array<int, class-string>
+     */
+    protected function bootstrappers()
+    {
+        return array_merge(
+            [\App\Bootstrap\RefreshStaleConfiguration::class],
+            parent::bootstrappers(),
+        );
+    }
+
+    /**
      * The application's global HTTP middleware stack.
      *
      * These middleware are run during every request to your application.
@@ -65,6 +76,6 @@ class Kernel extends HttpKernel
         'throttle' => \Illuminate\Routing\Middleware\ThrottleRequests::class,
         'verified' => \Illuminate\Auth\Middleware\EnsureEmailIsVerified::class,
         'role' => \App\Http\Middleware\EnsureRole::class,
-        'zone.access' => \App\Http\Middleware\EnsureZoneAccess::class,
+        'observatory.grant' => \App\Http\Middleware\EnsureObservatoryGrant::class,
     ];
 }

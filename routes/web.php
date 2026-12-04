@@ -12,6 +12,7 @@ use App\Http\Controllers\Admin\ZoneController;
 use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\ExportController;
+use App\Http\Controllers\ObservatoryController;
 use App\Http\Controllers\IndicatorController;
 use App\Http\Controllers\ZoneDashboardController;
 use Illuminate\Support\Facades\Route;
@@ -33,6 +34,22 @@ Route::get('/', function () {
 
 Route::middleware('auth')->group(function () {
     Route::get('/dashboard', DashboardController::class)->name('dashboard');
+
+    Route::prefix('observatorio')->name('observatory.')->middleware('observatory.grant:view')->group(function () {
+        Route::get('/', [ObservatoryController::class, 'index'])->name('index');
+        Route::get('/cambios', [ObservatoryController::class, 'changes'])->name('changes');
+        Route::get('/eventos/exportar/{format}', [ObservatoryController::class, 'export'])
+            ->middleware('observatory.grant:export')
+            ->name('events.export');
+        Route::get('/eventos/{event}', [ObservatoryController::class, 'show'])->whereNumber('event')->name('events.show');
+        Route::post('/eventos', [ObservatoryController::class, 'store'])
+            ->middleware('observatory.grant:report')
+            ->name('events.store');
+        Route::patch('/eventos/{event}', [ObservatoryController::class, 'update'])
+            ->middleware('observatory.grant:update')
+            ->name('events.update');
+    });
+
     Route::get('/indicadores', [IndicatorController::class, 'index'])->name('indicators.index');
     Route::get('/indicadores/{indicator:code}', [IndicatorController::class, 'show'])->name('indicators.show');
     Route::get('/exportes/indicadores/{indicator:code}/zona/excel', [ExportController::class, 'zoneExcel'])->name('exports.zone.excel');

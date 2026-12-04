@@ -52,6 +52,7 @@
                         <x-input-error class="mt-2" :messages="$errors->get('zone_ids')" />
                         <x-input-error class="mt-2" :messages="$errors->get('zone_ids.*')" />
                     </div>
+                    @include('admin.users.partials.observatory-grants', ['ceiling' => $ceiling, 'selectedGrants' => $user->observatoryGrants()])
                     <div class="flex justify-end gap-3">
                         <a href="{{ route('admin.users.index') }}" class="px-4 py-2 text-sm rounded-md border border-gray-300">Cancelar</a>
                         <x-primary-button>Actualizar</x-primary-button>

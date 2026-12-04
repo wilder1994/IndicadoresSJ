@@ -9,6 +9,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Laravel\Sanctum\HasApiTokens;
+use App\Support\Observatorio\ObservatoryGrants;
 
 class User extends Authenticatable
 {
@@ -27,6 +28,7 @@ class User extends Authenticatable
         'email',
         'password',
         'role',
+        'observatory_grants',
     ];
 
     /**
@@ -47,6 +49,7 @@ class User extends Authenticatable
     protected $casts = [
         'email_verified_at' => 'datetime',
         'password' => 'hashed',
+        'observatory_grants' => 'array',
     ];
 
     public function zones(): BelongsToMany
@@ -82,6 +85,21 @@ class User extends Authenticatable
     public function isAdmin(): bool
     {
         return $this->role === self::ROLE_ADMIN;
+    }
+
+    /**
+     * @return list<string>
+     */
+    public function observatoryGrants(): array
+    {
+        $stored = $this->observatory_grants;
+        if (! is_array($stored)) {
+            return $this->isAdmin()
+                ? ObservatoryGrants::ALL
+                : [ObservatoryGrants::VIEW];
+        }
+
+        return array_values(array_intersect($stored, ObservatoryGrants::ALL));
     }
 
     public function hasZoneAccess(int|string $zoneId): bool

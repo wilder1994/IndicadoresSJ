@@ -16,7 +16,7 @@
         @livewireStyles
     </head>
     <body class="font-sans antialiased">
-        <div class="min-h-screen bg-gray-100">
+        <div class="min-h-screen {{ request()->routeIs('observatory.*') ? 'bg-slate-50' : 'bg-gray-100' }}">
             @include('layouts.navigation')
 
             <!-- Page Heading -->
@@ -30,7 +30,7 @@
 
             <!-- Page Content -->
             <main>
-                @if (session('status'))
+                @if (session('status') && ! request()->routeIs('observatory.*'))
                     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-4">
                         <div class="rounded-md border border-emerald-300 bg-emerald-50 px-4 py-3 text-sm text-emerald-800">
                             {{ session('status') }}

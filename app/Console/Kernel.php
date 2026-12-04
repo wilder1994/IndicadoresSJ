@@ -8,6 +8,17 @@ use Illuminate\Foundation\Console\Kernel as ConsoleKernel;
 class Kernel extends ConsoleKernel
 {
     /**
+     * @return array<int, class-string>
+     */
+    protected function bootstrappers()
+    {
+        return array_merge(
+            [\App\Bootstrap\RefreshStaleConfiguration::class],
+            parent::bootstrappers(),
+        );
+    }
+
+    /**
      * Define the application's command schedule.
      */
     protected function schedule(Schedule $schedule): void

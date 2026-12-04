@@ -12,6 +12,7 @@ Sistema Laravel para captura, seguimiento y consolidacion de indicadores operati
 - `Periodos`: apertura, cierre y reapertura de periodos.
 - `Zonas` y `Usuarios`: administracion base.
 - `Auditoria`: trazabilidad de cambios.
+- `Observatorio`: lectura y escritura del Observatorio de Zentra con una sola API key.
 
 ## Requisitos
 
@@ -40,6 +41,10 @@ DB_PASSWORD=
 
 SYSTEM_BASE_YEAR=2026
 SYSTEM_FUTURE_YEAR_OFFSET=10
+
+ZENTRA_BASE_URL=https://zentra.wcodex.cloud
+ZENTRA_API_TOKEN=
+ZENTRA_TIMEOUT=15
 ```
 
 ## Rango de anos
@@ -119,6 +124,18 @@ php artisan optimize:clear
 - tendencia de 6 meses
 - actividad reciente
 - mapa operativo de indicadores con acceso directo
+
+## Observatorio
+
+Una sola credencial, `ZENTRA_API_TOKEN`. No hay segundo token de solo lectura. Al guardar `.env`, el cache de configuracion se invalida si el archivo es mas nuevo que `bootstrap/cache/config.php`.
+
+La key actua como techo. El primer llamado es `GET /api/auth/me` y `api_abilities` define que se puede usar. Cada usuario de Indicadores recibe un subconjunto: ver, exportar, reportar y actualizar. Si el campo esta vacio, el admin tiene los cuatro y el usuario solo ver. El servidor bloquea la ruta antes de usar la key.
+
+La pagina `/observatorio` muestra riesgos y folios en dos contenedores de la misma altura (34 rem), con scroll interno. En folios, la busqueda, el periodo y el estado filtran en el navegador sin recargar. Por defecto el periodo es el ano en curso y el estado es todos. Los cambios de Zentra se consultan cada 30 s con `updated_since`. No hay webhook de folios.
+
+Al reportar, la confirmacion muestra el numero de reporte (`RP-`) y el folio (`EV-`). Actualizar un folio exige nota de al menos 10 caracteres. El estado solo avanza de nuevo a en atencion y de ahi a cerrado. El responsable es un id de usuario de Zentra.
+
+La key de escritura no puede pertenecer al administrador de empresa en Zentra: ese rol solo consulta.
 
 ## Notas
 
